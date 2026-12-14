@@ -229,7 +229,10 @@ const I = {
   filter: '<path d="M4 5h16"/><path d="M7 12h10"/><path d="M10 19h4"/>',
   download: '<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
   swap: '<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/>',
-  reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+  reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>'
 };
 const ic = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -264,7 +267,7 @@ function table(cols, rows, empty = '沒有資料', opt = {}) {
 function vLogin() {
   return `<div class="login"><div class="ll">
 <div class="row"><img src="${LOGO}" alt="CIC" style="height:40px;border-radius:3px"><span style="width:1px;height:22px;background:#C9D1DB"></span><span class="muted" style="font-size:13px">提案示意・宇桐科技製作</span></div>
-<div><div class="num" style="font-size:13px;font-weight:600;letter-spacing:3px;color:#C2000F">PREPAID SMART METER PLATFORM</div><h1 class="hero-t" style="font-size:44px;margin-top:10px;font-weight:700">智慧電表管理系統</h1><p style="font-size:17px;line-height:1.7;color:#4A5565;margin:12px 0 0">房間電表每日自動結算，公共電表掃碼即用。<br>一套系統串起平台、房東與租客。</p></div>
+<div><div class="num" style="font-size:13px;font-weight:600;letter-spacing:3px;color:#C2000F">PREPAID SMART METER PLATFORM</div><h1 class="hero-t" style="font-size:44px;margin-top:10px;font-weight:700">智慧電表管理系統</h1><p style="font-size:17px;line-height:1.7;color:#4A5565;margin:12px 0 0">房間電表每日自動結算，公共電表掃碼即用。<br>一套系統串起平台、房東與租客。</p><button class="tour-go" data-act="tourStart">${ic('play', 16)}觀看自動導覽<span>約 2 分鐘</span></button></div>
 <div></div>
 </div><div class="lr"><div class="stack" style="width:100%;max-width:420px;gap:16px">
 <div><h2 style="font-size:26px">選擇你的角色</h2><p class="muted" style="margin:8px 0 0">示範平台略過登入，無需輸入帳號密碼</p></div>
@@ -627,6 +630,7 @@ const ACT = {
   exportRec() { toast('Demo 版不提供下載；正式版會依目前篩選條件匯出 Excel'); },
   goBack() { closeModal(); if (selLandlord || alertSel || tDrawer) { selLandlord = null; alertSel = null; tDrawer = null; render(); return; } let prev = navStack.pop(); while (prev !== undefined && (prev === location.hash || !prev)) prev = navStack.pop(); if (prev === undefined || prev === '#/login') { ACT.switchRole(); return; } navBacking = true; location.hash = prev; },
   goTo(el) { go(el.dataset.to); },
+  tourStart() { tourStart(); },
   fToggle(el) { fOpen[el.dataset.key] = !fOpen[el.dataset.key]; el.parentElement.classList.toggle('f-open', fOpen[el.dataset.key]); },
   tOpenPay(el, e) { if (e) e.preventDefault(); tDrawer = { k: 'pay' }; render(); },
   tPayAgain() { tDrawer = { k: 'pay' }; render(); },
@@ -750,6 +754,86 @@ document.addEventListener('change', (e) => {
 let qTimer;
 document.addEventListener('input', (e) => { if (e.target.dataset.input === 'tenQ') { tenF.q = e.target.value.trim(); clearTimeout(qTimer); qTimer = setTimeout(() => { for (const x in PAGES) delete PAGES[x]; render(); const i = document.querySelector('[data-input=tenQ]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); return; } if (e.target.dataset.input === 'audQ') { audF.q = e.target.value.trim(); clearTimeout(qTimer); qTimer = setTimeout(() => { for (const x in PAGES) delete PAGES[x]; render(); const i = document.querySelector('[data-input=audQ]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); return; } if (e.target.dataset.input === 'meterQ') { meterQ = e.target.value.trim(); clearTimeout(qTimer); qTimer = setTimeout(() => { render(); const i = document.querySelector('[data-input=meterQ]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); } });
 
+
+/* ---------- guided tour ---------- */
+let TOUR = null;
+const lastYM = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}/${p2(d.getMonth() + 1)}`; };
+const endTourSessions = () => { S.sessions = S.sessions.filter((x) => !x.tour); };
+const tourStartSession = () => { endTourSessions(); U = { pin: '0203', err: null, step: 'pin', doneRec: null, meterId: 'P0002' }; ACT.uStart(); const ss = sessionOf('P0002'); if (ss) { ss.tour = true; ss.start = Date.now() - 38 * 60000; save(); } render(); };
+const cardOf = (sel) => () => { const el = document.querySelector(sel); return el && (el.closest('.card') || el); };
+const TOUR_STEPS = [
+  { role: null, h: '#/login', who: '開始', t: '一套系統，三種角色', d: '平台管理員管理房東與金流，房東管理場域與租客，租客自己儲值、查用電。公共電表則是掃 QR Code、輸入用電密碼就能使用。', spot: '.lr .stack' },
+  { role: 'platform', h: '#/p/landlords', who: '平台管理員', t: '房東管理', d: '平台看得到所有房東的場域、電表、租客數，以及本月累計應撥給房東的金額。', spot: cardOf('.main table') },
+  { role: 'platform', h: '#/p/landlords/L1', who: '平台管理員', t: '房東詳細資料', d: '點開房東可以看聯絡方式、管理的場域、撥款帳戶，以及每個月的撥款紀錄。', spot: '.drawer' },
+  { role: 'platform', h: '#/p/landlords', who: '平台管理員', t: '撥款明細', d: '每一筆撥款都能展開到每位租客：房間電表與公共電表各用了多少，加總就是撥給房東的金額。', after: () => { selLandlord = 'L1'; render(); ACT.payDetail({ dataset: { id: 'L1', m: lastYM() } }); }, spot: '.modal' },
+  { role: 'platform', h: '#/p/payouts', who: '平台管理員', t: '金流對帳', d: '租客儲值先進平台帳戶，月結後再依實際用掉的電費，由平台轉帳給房東。', spot: '.rule' },
+  { role: 'landlord', h: '#/l/overview', who: '房東', t: '房東總覽', d: '登入就看到需要處理的事：餘額不足斷電、餘額偏低、電表離線、密碼鎖定，一眼掌握。', spot: () => { const a = document.querySelector('[data-act=alertOpen]'); return a && a.closest('.card'); } },
+  { role: 'landlord', h: '#/l/overview', who: '房東', t: '點開就知道怎麼處理', d: '每則提醒都附上建議的處理步驟與租客聯絡方式，可以直接寄送儲值提醒，或登記現金入帳。', after: () => { alertSel = { k: 't', id: 'T4' }; render(); }, spot: '.drawer' },
+  { role: 'landlord', h: '#/l/meters', who: '房東', t: '電表管理', d: '房間電表綁定房間，每天 24:00 自動結算；公共電表開放同場域租客，用完當下結算。可依場域、狀態篩選。', spot: cardOf('.main table') },
+  { role: 'landlord', h: '#/l/tenants/T1', who: '房東', t: '租客管理', d: '每位租客的餘額、用電密碼、房間電表與儲值結算紀錄都在這裡，也能立即結算或辦理退租。', spot: '.drawer' },
+  { role: 'landlord', h: '#/l/records', who: '房東', t: '儲值結算紀錄', d: '所有儲值與每日結算都有紀錄，可以依場域、租客、期間篩選，並匯出 Excel。', spot: '.sumbar' },
+  { role: 'landlord', h: '#/l/audit', who: '房東', t: '操作紀錄', d: '金額、密碼、供電的每一個操作都會留下紀錄：誰、在什麼時間、做了什麼。', spot: cardOf('.main table') },
+  { role: 'tenant', h: '#/t/home', who: '租客', t: '租客總覽', d: '租客隨時看得到帳戶餘額與自己的用電密碼，以及每天的結算紀錄。', spot: '.t-top' },
+  { role: 'tenant', h: '#/t/pay', who: '租客', t: '線上儲值', d: '選擇金額、刷卡付款，餘額馬上入帳。因餘額不足斷電的房間，儲值後會自動恢復供電。', spot: '.drawer' },
+  { role: null, h: '#/u/P0002', who: '公共電表', t: '掃碼使用公共電表', d: '租客掃洗衣機上的 QR Code，輸入自己的用電密碼。密碼連錯 5 次會鎖定 5 分鐘。', after: () => { endTourSessions(); U = { pin: '0203', err: null, step: 'pin', doneRec: null, meterId: 'P0002' }; render(); }, spot: '.phone' },
+  { role: null, h: '#/u/P0002', who: '公共電表', t: '使用中即時計費', d: '啟用後即時顯示使用時間、度數與費用。餘額用完或超過單次上限，會自動斷電。', after: tourStartSession, spot: '.phone' },
+  { role: null, h: '#/u/P0002', who: '公共電表', t: '用完立即結算', d: '按下結束用電，系統馬上從餘額扣款，並顯示這次的結算明細。', after: () => { if (!sessionOf('P0002')) tourStartSession(); U.step = 'active'; U.tenantId = 'T1'; ACT.uEnd(); }, spot: '.phone' },
+  { role: null, h: '#/login', who: '導覽結束', t: '換你試試看', d: '導覽結束後資料會還原。選擇任一角色就能自由操作，隨時可以按「重置」回到初始資料。', spot: '.lr .stack', last: true },
+];
+function tourBox() {
+  let el = document.getElementById('tour');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'tour'; el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '自動導覽');
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const k = b.dataset.t; if (k === 'prev') tourGo(TOUR.i - 1); else if (k === 'next') { if (TOUR.i >= TOUR_STEPS.length - 1) tourEnd(); else tourGo(TOUR.i + 1); } else if (k === 'play') { TOUR.playing = !TOUR.playing; if (TOUR.playing && TOUR.i >= TOUR_STEPS.length - 1) { tourGo(0); return; } tourPaint(); } else if (k === 'end') tourEnd(); else if (k === 'dot') tourGo(+b.dataset.i); });
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function tourPaint() {
+  const st = TOUR_STEPS[TOUR.i], n = TOUR_STEPS.length, last = TOUR.i === n - 1;
+  tourBox().innerHTML = `<div class="tour-h"><span class="tour-who">${st.who}</span><span class="tour-n num">${TOUR.i + 1} / ${n}</span><button class="tour-x" data-t="end" aria-label="結束導覽">${ic('x', 16)}</button></div>
+<h3>${st.t}</h3><p>${st.d}</p>
+<div class="tour-dots">${TOUR_STEPS.map((_, i) => `<button data-t="dot" data-i="${i}" class="${i < TOUR.i ? 'done' : i === TOUR.i ? 'on' : ''}" aria-label="第 ${i + 1} 步"><i style="width:${i < TOUR.i ? 100 : i === TOUR.i ? Math.min(100, TOUR.el / TOUR.dur * 100) : 0}%"></i></button>`).join('')}</div>
+<div class="tour-c"><button data-t="prev"${TOUR.i ? '' : ' disabled'}>${ic('back', 16)}上一步</button><button data-t="play" class="tour-pp">${TOUR.playing ? `${ic('pause', 16)}暫停` : `${ic('play', 14)}${last ? '重新播放' : '播放'}`}</button>${last ? `<button data-t="end" class="tour-main">開始操作</button>` : `<button data-t="next" class="tour-main">下一步${ic('next', 16)}</button>`}</div>`;
+}
+function tourBar() { const i = document.querySelector('#tour .tour-dots .on i'); if (i) i.style.width = Math.min(100, TOUR.el / TOUR.dur * 100) + '%'; }
+function tourSpot() {
+  document.querySelectorAll('.tour-spot').forEach((x) => x.classList.remove('tour-spot'));
+  const st = TOUR_STEPS[TOUR.i]; if (!st || !st.spot) return;
+  const el = typeof st.spot === 'function' ? st.spot() : document.querySelector(st.spot);
+  if (!el) return; el.classList.add('tour-spot');
+  if (TOUR.scroll) { TOUR.scroll = false; if (!el.closest('.drawer,.mask')) { const r = el.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.45) window.scrollTo({ top: Math.max(0, scrollY + r.top - 90), behavior: 'smooth' }); } }
+}
+function tourGo(i) {
+  if (!TOUR) return; i = Math.max(0, Math.min(TOUR_STEPS.length - 1, i));
+  const st = TOUR_STEPS[i]; TOUR.i = i; TOUR.el = 0; TOUR.dur = st.ms || 7500; TOUR.scroll = true;
+  closeModal(); selLandlord = null; alertSel = null; tDrawer = null;
+  if (i < 13 || i > 15) { endTourSessions(); U = { pin: '', err: null, step: 'pin', doneRec: null, meterId: null }; }
+  S.auth = { role: st.role }; save();
+  const run = () => { if (TOUR && TOUR.i === i && st.after) st.after(); if (TOUR) tourSpot(); };
+  if (location.hash !== st.h) { navBacking = true; location.hash = st.h; setTimeout(run, 60); } else { render(); run(); }
+  if (st.last) TOUR.playing = false;
+  tourPaint();
+}
+function tourStart() {
+  TOUR = { i: 0, el: 0, dur: 7500, playing: true, snap: JSON.stringify(S), scroll: true };
+  S = seed(); tenF.st = 'all'; tenF.q = ''; Object.assign(recF, { tenant: 'all', range: 'month', from: '', to: '' }); Object.assign(audF, { cat: 'all', actor: 'all', range: 'all', from: '', to: '', q: '' }); meterQ = ''; meterSt = 'all'; meterTab = 'all'; for (const x in PAGES) delete PAGES[x];
+  document.body.classList.add('touring');
+  TOUR.tick = setInterval(() => { if (!TOUR || !TOUR.playing || document.hidden) return; TOUR.el += 100; if (TOUR.el >= TOUR.dur) { if (TOUR.i < TOUR_STEPS.length - 1) tourGo(TOUR.i + 1); else { TOUR.playing = false; tourPaint(); } } else tourBar(); }, 100);
+  tourGo(0);
+}
+function tourEnd() {
+  if (!TOUR) return; clearInterval(TOUR.tick);
+  try { S = JSON.parse(TOUR.snap); } catch (e) { S = seed(); }
+  TOUR = null; S.auth = { role: null }; save();
+  U = { pin: '', err: null, step: 'pin', doneRec: null, meterId: null }; selLandlord = null; alertSel = null; tDrawer = null; closeModal();
+  document.body.classList.remove('touring'); const el = document.getElementById('tour'); if (el) el.remove();
+  document.querySelectorAll('.tour-spot').forEach((x) => x.classList.remove('tour-spot'));
+  go('#/login');
+}
+document.addEventListener('click', (e) => { if (!TOUR || !TOUR.playing || e.target.closest('#tour')) return; if (e.target.closest('#app,.mask')) { TOUR.playing = false; tourPaint(); } }, true);
+document.addEventListener('keydown', (e) => { if (!TOUR) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); tourEnd(); } else if (e.key === 'ArrowRight') tourGo(TOUR.i + 1); else if (e.key === 'ArrowLeft') tourGo(TOUR.i - 1); }, true);
+
 /* ---------- router ---------- */
 function guard(role) { if (role === 'l' && (S.auth.role === 'landlord' || S.auth.role === 'platform')) return true; if (role === 'p' && S.auth.role === 'platform') return true; if (role === 't' && S.auth.role === 'tenant') return true; go('#/login'); return false; }
 function render() {
@@ -762,9 +846,10 @@ function render() {
   else if (a === 't') { if (!guard('t')) return; html = b === 'pay' ? vTPay() : b === 'paid' ? vTPayResult(c) : b === 'receipts' ? vTReceipts() : b === 'receipt' ? vTReceipt(c) : b === 'notify' ? vTNotify() : vTHome(); }
   else html = vLogin();
   if (!html) return;
-  app.innerHTML = `<div class="demo-bar"><span class="db-t">提案示意<span class="db-long">・宇桐科技製作</span>・資料為範例</span><span class="db-b">${a0 !== 'login' && location.hash && location.hash !== '#/login' ? `<button data-act="goBack">${ic('back', 15)}上一頁</button><button data-act="switchRole">${ic('swap', 15)}切換身分</button>` : ''}<button data-act="reset">${ic('reset', 15)}重置</button></span></div>` + html;
+  app.innerHTML = `<div class="demo-bar"><span class="db-t">${TOUR ? '自動導覽中・資料為範例' : '提案示意<span class="db-long">・宇桐科技製作</span>・資料為範例'}</span><span class="db-b">${a0 !== 'login' && location.hash && location.hash !== '#/login' ? `<button data-act="goBack">${ic('back', 15)}上一頁</button><button data-act="switchRole">${ic('swap', 15)}切換身分</button>` : ''}<button data-act="reset">${ic('reset', 15)}重置</button></span></div>` + html;
   labelTables(app); decorateFilters(app);
   document.title = 'CIC 智慧電表管理系統（提案示意）';
+  if (TOUR) tourSpot();
 }
 let lastBase = '', lastHash = location.hash;
 const navStack = []; let navBacking = false;
