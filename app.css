@@ -366,10 +366,16 @@ body.touring #app{padding-bottom:230px}
 .tour-c button:disabled{opacity:.35;cursor:default}
 .tour-c .tour-main{margin-left:auto;background:#fff;color:#2B3440;font-weight:500;padding:0 16px}
 .tour-c .tour-main:hover{background:#E9EEF4!important}
-.tour-spot{position:relative;z-index:1;box-shadow:0 0 0 6px rgba(0,105,219,.16),0 16px 40px rgba(0,105,219,.16)!important;border-radius:14px;transition:box-shadow .5s ease;animation:spot 2.4s ease-in-out infinite}
-.drawer.tour-spot,.modal.tour-spot{animation:none;box-shadow:0 0 40px rgba(30,35,41,.18)!important}
-.drawer.tour-spot{position:fixed;z-index:41}
-@keyframes spot{50%{box-shadow:0 0 0 10px rgba(0,105,219,.10),0 16px 40px rgba(0,105,219,.12)}}
+#tour-ring{position:fixed;z-index:30;pointer-events:none;border-radius:22px;background:rgba(0,105,219,.035);box-shadow:0 0 0 1.5px rgba(0,105,219,.22),0 0 0 7px rgba(0,105,219,.06),0 18px 48px rgba(0,105,219,.10);opacity:0;transition:opacity .45s ease}
+#tour-ring.on{opacity:1;animation:ring 2.8s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 1.5px rgba(0,105,219,.30),0 0 0 11px rgba(0,105,219,.05),0 18px 48px rgba(0,105,219,.12)}}
+.tour-hover{background-color:#F4F7FB!important}
+.t tr.tour-hover td{background:#F4F7FB}
+.role.tour-hover{background:#fff!important;transform:translateY(-2px);box-shadow:0 0 24px rgba(30,35,41,.13),0 0 4px rgba(30,35,41,.05)}
+.role.tour-hover .ic{color:#C2000F;background:#F7F8FA}.role.tour-hover .arr{transform:translateX(5px)}
+#tour-cur .tc-say{position:absolute;left:24px;top:22px;white-space:nowrap;background:#2B3440;color:#fff;font-size:13px;font-weight:500;padding:6px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(17,24,33,.22);opacity:0;transform:translateY(4px);transition:opacity .25s ease,transform .25s ease}
+#tour-cur.say .tc-say{opacity:1;transform:none}
+#tour-cur.say-l .tc-say{left:auto;right:6px}
 @media (max-width:600px){.tour{left:8px;right:8px;bottom:8px;width:auto;padding:14px 16px 12px;border-radius:16px}.tour h3{font-size:16px;margin:10px 0 4px}.tour p{font-size:13px;line-height:1.6}.tour-dots{margin:12px 0 10px}.tour-c button{height:34px;padding:0 10px;font-size:13px}body.touring #app{padding-bottom:250px}.tour-go{margin-top:20px}}
 #tour-cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .3s ease;margin:-3px 0 0 -5px;filter:drop-shadow(0 3px 6px rgba(17,24,33,.3))}
 #tour-cur.on{opacity:1}
