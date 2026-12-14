@@ -341,3 +341,33 @@ body.drawer-stay .drawer,body.drawer-stay .drawer-mask{animation:none}
   .f-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#3F4B5B;color:#fff;font-size:12px}
   .filters:not(.f-open)>:not(.f-toggle),.tb-f:not(.f-open)>:not(.f-toggle){display:none!important}
 }
+/* guided tour */
+.tour-go{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-top:26px;border:0;border-radius:999px;background:#3F4B5B;color:#fff;font:inherit;font-size:15px;font-weight:500;padding:12px 22px 12px 18px;cursor:pointer;transition:transform .35s ease,box-shadow .35s ease,background .35s ease;box-shadow:0 6px 18px rgba(63,75,91,.22)}
+.tour-go span{font-size:13px;font-weight:400;color:#C9D1DB;padding-left:10px;margin-left:2px;border-left:1px solid rgba(255,255,255,.22)}
+.tour-go:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(63,75,91,.28);background:#36414F}
+body.touring .db-b{display:none}
+body.touring #app{padding-bottom:230px}
+.tour{position:fixed;left:24px;bottom:24px;z-index:70;width:min(400px,calc(100vw - 32px));background:#2B3440;color:#E8ECF1;border-radius:18px;padding:18px 20px 16px;box-shadow:0 18px 48px rgba(17,24,33,.32);animation:tourin .4s ease}
+@keyframes tourin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tour-h{display:flex;align-items:center;gap:10px}
+.tour-who{font-size:12px;font-weight:500;letter-spacing:.5px;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:3px 10px}
+.tour-n{font-size:12px;color:#9AA5B3;margin-left:auto}
+.tour-x{border:0;background:transparent;color:#9AA5B3;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:-6px}
+.tour-x:hover{background:rgba(255,255,255,.08);color:#fff}
+.tour h3{margin:12px 0 6px;font-size:18px;font-weight:600;color:#fff}
+.tour p{margin:0;font-size:14px;line-height:1.7;color:#C9D1DB}
+.tour-dots{display:flex;gap:4px;margin:16px 0 14px}
+.tour-dots button{flex:1;height:4px;padding:0;border:0;border-radius:2px;background:rgba(255,255,255,.16);cursor:pointer;overflow:hidden;position:relative}
+.tour-dots button::before{content:"";position:absolute;inset:-8px 0}
+.tour-dots i{display:block;height:100%;background:#fff;border-radius:2px}
+.tour-c{display:flex;gap:8px}
+.tour-c button{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 12px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#E8ECF1;font:inherit;font-size:14px;cursor:pointer;transition:background .3s ease}
+.tour-c button:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.tour-c button:disabled{opacity:.35;cursor:default}
+.tour-c .tour-main{margin-left:auto;background:#fff;color:#2B3440;font-weight:500;padding:0 16px}
+.tour-c .tour-main:hover{background:#E9EEF4!important}
+.tour-spot{position:relative;z-index:1;box-shadow:0 0 0 6px rgba(0,105,219,.16),0 16px 40px rgba(0,105,219,.16)!important;border-radius:14px;transition:box-shadow .5s ease;animation:spot 2.4s ease-in-out infinite}
+.drawer.tour-spot,.modal.tour-spot{animation:none;box-shadow:0 0 40px rgba(30,35,41,.18)!important}
+.drawer.tour-spot{position:fixed;z-index:41}
+@keyframes spot{50%{box-shadow:0 0 0 10px rgba(0,105,219,.10),0 16px 40px rgba(0,105,219,.12)}}
+@media (max-width:600px){.tour{left:8px;right:8px;bottom:8px;width:auto;padding:14px 16px 12px;border-radius:16px}.tour h3{font-size:16px;margin:10px 0 4px}.tour p{font-size:13px;line-height:1.6}.tour-dots{margin:12px 0 10px}.tour-c button{height:34px;padding:0 10px;font-size:13px}body.touring #app{padding-bottom:250px}.tour-go{margin-top:20px}}
