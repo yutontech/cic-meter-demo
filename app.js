@@ -762,27 +762,27 @@ const endTourSessions = () => { S.sessions = S.sessions.filter((x) => !x.tour); 
 const tourStartSession = () => { endTourSessions(); U = { pin: '0203', err: null, step: 'pin', doneRec: null, meterId: 'P0002' }; ACT.uStart(); const ss = sessionOf('P0002'); if (ss) { ss.tour = true; ss.start = Date.now() - 38 * 60000; save(); } render(); };
 const cardOf = (sel) => () => { const el = document.querySelector(sel); return el && (el.closest('.card') || el); };
 const TOUR_STEPS = [
-  { role: null, h: '#/login', who: '開始', t: '一套系統，三種角色', d: '平台管理員管理房東與金流，房東管理場域與租客，租客自己儲值、查用電。公共電表則是掃 QR Code、輸入用電密碼就能使用。', spot: '.lr .stack' },
-  { via: '.role[data-role=platform]', role: 'platform', h: '#/p/landlords', who: '平台管理員', t: '房東管理', d: '平台看得到所有房東的場域、電表、租客數，以及本月累計應撥給房東的金額。', spot: cardOf('.main table') },
-  { via: 'tr[data-act=openLandlord][data-id=L1]', role: 'platform', h: '#/p/landlords/L1', who: '平台管理員', t: '房東詳細資料', d: '點開房東可以看聯絡方式、管理的場域、撥款帳戶，以及每個月的撥款紀錄。', spot: '.drawer' },
-  { via: () => document.querySelector(`.drawer [data-act=payDetail][data-m="${lastYM()}"]`) || document.querySelector('.drawer [data-act=payDetail]'), role: 'platform', h: '#/p/landlords', who: '平台管理員', t: '撥款明細', d: '每一筆撥款都能展開到每位租客：房間電表與公共電表各用了多少，加總就是撥給房東的金額。', after: () => { selLandlord = 'L1'; render(); ACT.payDetail({ dataset: { id: 'L1', m: lastYM() } }); }, spot: '.modal' },
-  { via: 'a.nav[href="#/p/payouts"]', role: 'platform', h: '#/p/payouts', who: '平台管理員', t: '金流對帳', d: '租客儲值先進平台帳戶，月結後再依實際用掉的電費，由平台轉帳給房東。', spot: '.rule' },
-  { role: 'landlord', h: '#/l/overview', who: '房東', t: '房東總覽', d: '登入就看到需要處理的事：餘額不足斷電、餘額偏低、電表離線、密碼鎖定，一眼掌握。', spot: () => { const a = document.querySelector('[data-act=alertOpen]'); return a && a.closest('.card'); } },
-  { via: '[data-act=alertOpen][data-id=T4]', role: 'landlord', h: '#/l/overview', who: '房東', t: '點開就知道怎麼處理', d: '每則提醒都附上建議的處理步驟與租客聯絡方式，可以直接寄送儲值提醒，或登記現金入帳。', after: () => { alertSel = { k: 't', id: 'T4' }; render(); }, spot: '.drawer' },
-  { via: 'a.nav[href="#/l/meters"]', role: 'landlord', h: '#/l/meters', who: '房東', t: '電表管理', d: '房間電表綁定房間，每天 24:00 自動結算；公共電表開放同場域租客，用完當下結算。可依場域、狀態篩選。', spot: cardOf('.main table') },
-  { via: 'a.nav[href="#/l/tenants"]', role: 'landlord', h: '#/l/tenants/T1', who: '房東', t: '租客管理', d: '每位租客的餘額、用電密碼、房間電表與儲值結算紀錄都在這裡，也能立即結算或辦理退租。', spot: '.drawer' },
-  { via: 'a.nav[href="#/l/records"]', role: 'landlord', h: '#/l/records', who: '房東', t: '儲值結算紀錄', d: '所有儲值與每日結算都有紀錄，可以依場域、租客、期間篩選，並匯出 Excel。', spot: '.sumbar' },
-  { via: 'a.nav[href="#/l/audit"]', role: 'landlord', h: '#/l/audit', who: '房東', t: '操作紀錄', d: '金額、密碼、供電的每一個操作都會留下紀錄：誰、在什麼時間、做了什麼。', spot: cardOf('.main table') },
-  { role: 'tenant', h: '#/t/home', who: '租客', t: '租客總覽', d: '租客隨時看得到帳戶餘額與自己的用電密碼，以及每天的結算紀錄。', spot: '.t-top' },
-  { via: '[data-act=tOpenPay]', role: 'tenant', h: '#/t/pay', who: '租客', t: '線上儲值', d: '選擇金額、刷卡付款，餘額馬上入帳。因餘額不足斷電的房間，儲值後會自動恢復供電。', spot: '.drawer' },
-  { role: null, h: '#/u/P0002', who: '公共電表', t: '掃碼使用公共電表', d: '租客掃洗衣機上的 QR Code，輸入自己的用電密碼。密碼連錯 5 次會鎖定 5 分鐘。', after: () => { endTourSessions(); U = { pin: '', err: null, step: 'pin', doneRec: null, meterId: 'P0002' }; render(); }, act: async () => { for (const d of '0203') { if (!TOUR || TOUR.i !== 13) return; await curClick(document.querySelector(`[data-act=uKey][data-k="${d}"]`), 380); if (!TOUR || TOUR.i !== 13) return; U.pin += d; render(); } await curTo(document.querySelector('[data-act=uStart]'), 500); }, spot: '.phone' },
-  { via: '[data-act=uStart]', role: null, h: '#/u/P0002', who: '公共電表', t: '使用中即時計費', d: '啟用後即時顯示使用時間、度數與費用。餘額用完或超過單次上限，會自動斷電。', after: tourStartSession, spot: '.phone' },
-  { via: '[data-act=uAskEnd]', role: null, h: '#/u/P0002', who: '公共電表', t: '用完立即結算', d: '按下結束用電，系統馬上從餘額扣款，並顯示這次的結算明細。', after: () => { if (!sessionOf('P0002')) tourStartSession(); U.step = 'active'; U.tenantId = 'T1'; ACT.uEnd(); }, spot: '.phone' },
-  { role: null, h: '#/login', who: '導覽結束', t: '換你試試看', d: '導覽結束後資料會還原。選擇任一角色就能自由操作，隨時可以按「重置」回到初始資料。', spot: '.lr .stack', last: true },
+  { hv: '.role', role: null, h: '#/login', who: '開始', t: '一套系統，三種角色', d: '平台管理員管理房東與金流，房東管理場域與租客，租客自己儲值、查用電。公共電表則是掃 QR Code、輸入用電密碼就能使用。', spot: '.lr .stack' },
+  { say: '進入平台管理員', hv: 'tbody tr', via: '.role[data-role=platform]', role: 'platform', h: '#/p/landlords', who: '平台管理員', t: '房東管理', d: '平台看得到所有房東的場域、電表、租客數，以及本月累計應撥給房東的金額。', spot: cardOf('.main table') },
+  { say: '打開吳先生的資料', hv: '.drawer-b h3', via: 'tr[data-act=openLandlord][data-id=L1]', role: 'platform', h: '#/p/landlords/L1', who: '平台管理員', t: '房東詳細資料', d: '點開房東可以看聯絡方式、管理的場域、撥款帳戶，以及每個月的撥款紀錄。', spot: '.drawer' },
+  { say: '查看上個月撥款明細', hv: '.modal .pd-sh', via: () => document.querySelector(`.drawer [data-act=payDetail][data-m="${lastYM()}"]`) || document.querySelector('.drawer [data-act=payDetail]'), role: 'platform', h: '#/p/landlords', who: '平台管理員', t: '撥款明細', d: '每一筆撥款都能展開到每位租客：房間電表與公共電表各用了多少，加總就是撥給房東的金額。', after: () => { selLandlord = 'L1'; render(); ACT.payDetail({ dataset: { id: 'L1', m: lastYM() } }); }, spot: '.modal' },
+  { say: '前往金流對帳', hv: '.rule li', via: 'a.nav[href="#/p/payouts"]', role: 'platform', h: '#/p/payouts', who: '平台管理員', t: '金流對帳', d: '租客儲值先進平台帳戶，月結後再依實際用掉的電費，由平台轉帳給房東。', spot: '.rule' },
+  { say: '切換到房東後台', hv: '.list-item', role: 'landlord', h: '#/l/overview', who: '房東', t: '房東總覽', d: '登入就看到需要處理的事：餘額不足斷電、餘額偏低、電表離線、密碼鎖定，一眼掌握。', spot: () => { const a = document.querySelector('[data-act=alertOpen]'); return a && a.closest('.card'); } },
+  { say: '查看餘額不足提醒', hv: '.drawer-b h3', via: '[data-act=alertOpen][data-id=T4]', role: 'landlord', h: '#/l/overview', who: '房東', t: '點開就知道怎麼處理', d: '每則提醒都附上建議的處理步驟與租客聯絡方式，可以直接寄送儲值提醒，或登記現金入帳。', after: () => { alertSel = { k: 't', id: 'T4' }; render(); }, spot: '.drawer' },
+  { say: '前往電表管理', hv: 'tbody tr', via: 'a.nav[href="#/l/meters"]', role: 'landlord', h: '#/l/meters', who: '房東', t: '電表管理', d: '房間電表綁定房間，每天 24:00 自動結算；公共電表開放同場域租客，用完當下結算。可依場域、狀態篩選。', spot: cardOf('.main table') },
+  { say: '打開租客管理', hv: '.drawer-b h3', via: 'a.nav[href="#/l/tenants"]', role: 'landlord', h: '#/l/tenants/T1', who: '房東', t: '租客管理', d: '每位租客的餘額、用電密碼、房間電表與儲值結算紀錄都在這裡，也能立即結算或辦理退租。', spot: '.drawer' },
+  { say: '前往儲值結算', hv: '.filters select, .tb-f select', via: 'a.nav[href="#/l/records"]', role: 'landlord', h: '#/l/records', who: '房東', t: '儲值結算紀錄', d: '所有儲值與每日結算都有紀錄，可以依場域、租客、期間篩選，並匯出 Excel。', spot: '.sumbar' },
+  { say: '前往操作紀錄', hv: 'tbody tr', via: 'a.nav[href="#/l/audit"]', role: 'landlord', h: '#/l/audit', who: '房東', t: '操作紀錄', d: '金額、密碼、供電的每一個操作都會留下紀錄：誰、在什麼時間、做了什麼。', spot: cardOf('.main table') },
+  { say: '切換到租客後台', hv: '.t-top > *', role: 'tenant', h: '#/t/home', who: '租客', t: '租客總覽', d: '租客隨時看得到帳戶餘額與自己的用電密碼，以及每天的結算紀錄。', spot: '.t-top' },
+  { say: '點選儲值', hv: '.amts button', via: '[data-act=tOpenPay]', role: 'tenant', h: '#/t/pay', who: '租客', t: '線上儲值', d: '選擇金額、刷卡付款，餘額馬上入帳。因餘額不足斷電的房間，儲值後會自動恢復供電。', spot: '.drawer' },
+  { say: '掃描洗衣機上的 QR Code', role: null, h: '#/u/P0002', who: '公共電表', t: '掃碼使用公共電表', d: '租客掃洗衣機上的 QR Code，輸入自己的用電密碼。密碼連錯 5 次會鎖定 5 分鐘。', after: () => { endTourSessions(); U = { pin: '', err: null, step: 'pin', doneRec: null, meterId: 'P0002' }; render(); }, act: async () => { curSay('輸入用電密碼 0203'); for (const d of '0203') { if (!TOUR || TOUR.i !== 13) return; await curClick(document.querySelector(`[data-act=uKey][data-k="${d}"]`), 380); if (!TOUR || TOUR.i !== 13) return; U.pin += d; render(); } curSay(''); }, spot: '.phone' },
+  { say: '啟用電表', via: '[data-act=uStart]', role: null, h: '#/u/P0002', who: '公共電表', t: '使用中即時計費', d: '啟用後即時顯示使用時間、度數與費用。餘額用完或超過單次上限，會自動斷電。', after: tourStartSession, spot: '.phone' },
+  { say: '結束用電', via: '[data-act=uAskEnd]', role: null, h: '#/u/P0002', who: '公共電表', t: '用完立即結算', d: '按下結束用電，系統馬上從餘額扣款，並顯示這次的結算明細。', after: () => { if (!sessionOf('P0002')) tourStartSession(); U.step = 'active'; U.tenantId = 'T1'; ACT.uEnd(); }, spot: '.phone' },
+  { say: '回到角色選擇', role: null, h: '#/login', who: '導覽結束', t: '換你試試看', d: '導覽結束後資料會還原。選擇任一角色就能自由操作，隨時可以按「重置」回到初始資料。', spot: '.lr .stack', last: true },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function curEl() { let c = document.getElementById('tour-cur'); if (!c) { c = document.createElement('div'); c.id = 'tour-cur'; c.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.4L9.6 19z" fill="#2B3440" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'; document.body.appendChild(c); const x = innerWidth * 0.5, y = innerHeight * 0.55; c.style.transform = `translate(${x}px,${y}px)`; TOUR.cx = x; TOUR.cy = y; } return c; }
+function curEl() { let c = document.getElementById('tour-cur'); if (!c) { c = document.createElement('div'); c.id = 'tour-cur'; c.innerHTML = '<span class="tc-say"></span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.4L9.6 19z" fill="#2B3440" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'; document.body.appendChild(c); const x = innerWidth * 0.5, y = innerHeight * 0.55; c.style.transform = `translate(${x}px,${y}px)`; TOUR.cx = x; TOUR.cy = y; } return c; }
 const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && !el.closest('[hidden]'); };
 async function curTo(el, ms, fx, fy) {
   if (!TOUR || !visible(el)) return false;
@@ -798,17 +798,38 @@ async function curClick(el, ms) {
   const c = curEl(); c.classList.add('down'); const w = document.createElement('div'); w.className = 'tour-ripple'; w.style.left = TOUR.cx + 'px'; w.style.top = TOUR.cy + 'px'; document.body.appendChild(w); setTimeout(() => w.remove(), 650);
   el.classList.add('tour-press'); await sleep(260); c.classList.remove('down'); el.classList.remove('tour-press'); await sleep(120); return true;
 }
+
+function curSay(t) { const c = curEl(); const b = c.querySelector('.tc-say'); if (t) { b.textContent = t; c.classList.add('say'); c.classList.toggle('say-l', TOUR.cx > innerWidth - 240); } else c.classList.remove('say'); }
+async function tourHover(i) {
+  const st = TOUR_STEPS[i]; if (!st.hv) return;
+  const spot = TOUR.spotEl || document; const list = [...(spot.querySelectorAll ? spot : document).querySelectorAll(st.hv)].filter(visible).slice(0, 4);
+  const pick = list.length ? list : [...document.querySelectorAll(st.hv)].filter(visible).slice(0, 4);
+  for (const el of pick) {
+    if (!TOUR || TOUR.i !== i || TOUR.hvStop) break;
+    document.querySelectorAll('.tour-hover').forEach((x) => x.classList.remove('tour-hover'));
+    if (!(await curTo(el, 650))) continue; if (!TOUR || TOUR.i !== i || TOUR.hvStop) break;
+    el.classList.add('tour-hover'); await sleep(850);
+  }
+  document.querySelectorAll('.tour-hover').forEach((x) => x.classList.remove('tour-hover'));
+}
+function ringLoop() {
+  if (!TOUR) { const r = document.getElementById('tour-ring'); if (r) r.remove(); return; }
+  let r = document.getElementById('tour-ring'); if (!r) { r = document.createElement('div'); r.id = 'tour-ring'; document.body.appendChild(r); }
+  const el = TOUR.spotEl;
+  if (el && el.isConnected) { const b = el.getBoundingClientRect(), g = innerWidth < 600 ? 6 : 12, L = Math.max(4, b.left - g), R = Math.min(innerWidth - 4, b.right + g); r.style.cssText = `left:${L}px;top:${b.top - g}px;width:${R - L}px;height:${b.height + g * 2}px`; r.classList.add('on'); } else r.classList.remove('on');
+  requestAnimationFrame(ringLoop);
+}
 async function tourAdvance(to) {
   if (!TOUR || TOUR.busy) return; if (to > TOUR_STEPS.length - 1) { tourEnd(); return; }
   const st = TOUR_STEPS[to];
-  if (to === TOUR.i + 1 && st.via) { TOUR.busy = true; const el = typeof st.via === 'function' ? st.via() : document.querySelector(st.via); await curClick(el); if (!TOUR) return; TOUR.busy = false; }
+  if (to === TOUR.i + 1 && (st.via || st.say)) { TOUR.busy = true; TOUR.hvStop = true; document.querySelectorAll('.tour-hover').forEach((x) => x.classList.remove('tour-hover')); const el = st.via && (typeof st.via === 'function' ? st.via() : document.querySelector(st.via)); if (st.say) curSay(st.say); if (!(el && visible(el) && (await curClick(el)))) await sleep(900); if (!TOUR) return; TOUR.busy = false; }
   tourGo(to);
 }
 async function tourPost(i) {
   if (!TOUR || TOUR.i !== i) return; const st = TOUR_STEPS[i]; TOUR.busy = true;
   await sleep(650);
-  if (TOUR && TOUR.i === i) { if (st.act) await st.act(); else { const el = document.querySelector('.tour-spot'); if (el) await curTo(el, null, 0.5, Math.min(0.5, 70 / el.getBoundingClientRect().height)); } }
-  if (TOUR && TOUR.i === i) { TOUR.busy = false; TOUR.el = 0; }
+  if (TOUR && TOUR.i === i) { curSay(''); if (st.act) await st.act(); }
+  if (TOUR && TOUR.i === i) { TOUR.busy = false; TOUR.el = 0; TOUR.hvStop = false; tourHover(i); }
 }
 function tourBox() {
   let el = document.getElementById('tour');
@@ -829,15 +850,15 @@ function tourPaint() {
 function tourBar() { const i = document.querySelector('#tour .tour-dots .on i'); if (i) i.style.width = Math.min(100, TOUR.el / TOUR.dur * 100) + '%'; }
 function tourSpot() {
   document.querySelectorAll('.tour-spot').forEach((x) => x.classList.remove('tour-spot'));
-  const st = TOUR_STEPS[TOUR.i]; if (!st || !st.spot) return;
+  const st = TOUR_STEPS[TOUR.i]; TOUR.spotEl = null; if (!st || !st.spot) return;
   const el = typeof st.spot === 'function' ? st.spot() : document.querySelector(st.spot);
-  if (!el) return; el.classList.add('tour-spot');
+  TOUR.spotEl = el && !el.closest('.drawer,.mask') ? el : null; if (!el) return; el.classList.add('tour-spot');
   if (TOUR.scroll) { TOUR.scroll = false; if (!el.closest('.drawer,.mask')) { const r = el.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * 0.45) window.scrollTo({ top: Math.max(0, scrollY + r.top - 90), behavior: 'smooth' }); } }
 }
 function tourGo(i) {
   if (!TOUR) return; i = Math.max(0, Math.min(TOUR_STEPS.length - 1, i));
   const st = TOUR_STEPS[i]; TOUR.i = i; TOUR.el = 0; TOUR.dur = st.ms || 6500; TOUR.scroll = true;
-  closeModal(); selLandlord = null; alertSel = null; tDrawer = null;
+  closeModal(); selLandlord = null; alertSel = null; tDrawer = null; if (document.getElementById('tour-cur')) curSay('');
   if (i < 13 || i > 15) { endTourSessions(); U = { pin: '', err: null, step: 'pin', doneRec: null, meterId: null }; }
   S.auth = { role: st.role }; save();
   const run = () => { if (TOUR && TOUR.i === i && st.after) st.after(); if (TOUR) { tourSpot(); tourPost(i); } };
@@ -848,7 +869,7 @@ function tourGo(i) {
 function tourStart() {
   TOUR = { i: 0, el: 0, dur: 7500, playing: true, snap: JSON.stringify(S), scroll: true };
   S = seed(); tenF.st = 'all'; tenF.q = ''; Object.assign(recF, { tenant: 'all', range: 'month', from: '', to: '' }); Object.assign(audF, { cat: 'all', actor: 'all', range: 'all', from: '', to: '', q: '' }); meterQ = ''; meterSt = 'all'; meterTab = 'all'; for (const x in PAGES) delete PAGES[x];
-  document.body.classList.add('touring');
+  document.body.classList.add('touring'); requestAnimationFrame(ringLoop);
   TOUR.tick = setInterval(() => { if (!TOUR || !TOUR.playing || TOUR.busy || document.hidden) return; TOUR.el += 100; if (TOUR.el >= TOUR.dur) { if (TOUR.i < TOUR_STEPS.length - 1) tourAdvance(TOUR.i + 1); else { TOUR.playing = false; tourPaint(); } } else tourBar(); }, 100);
   tourGo(0);
 }
@@ -857,7 +878,7 @@ function tourEnd() {
   try { S = JSON.parse(TOUR.snap); } catch (e) { S = seed(); }
   TOUR = null; S.auth = { role: null }; save();
   U = { pin: '', err: null, step: 'pin', doneRec: null, meterId: null }; selLandlord = null; alertSel = null; tDrawer = null; closeModal();
-  document.body.classList.remove('touring'); ['tour', 'tour-cur'].forEach((x) => { const el = document.getElementById(x); if (el) el.remove(); });
+  document.body.classList.remove('touring'); ['tour', 'tour-cur', 'tour-ring'].forEach((x) => { const el = document.getElementById(x); if (el) el.remove(); });
   document.querySelectorAll('.tour-spot').forEach((x) => x.classList.remove('tour-spot'));
   go('#/login');
 }
